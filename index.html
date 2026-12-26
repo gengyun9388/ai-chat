@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AI 圆桌派 · 6方互动室</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-card: #263349;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    /* 左侧边栏 */
+    .sidebar {
+      width: 280px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+      z-index: 30;
+    }
+
+    .sidebar-header {
+      padding: 18px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    .brand-title { font-size: 16px; font-weight: 700; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); }
+
+    .members-title {
+      padding: 12px 16px 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    .members-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .member-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .member-card:hover { border-color: #475569; }
+    .member-card.disabled { opacity: 0.45; }
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .member-info { flex: 1; min-width: 0; }
+    .member-name {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .member-role {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .toggle-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--success);
+      flex-shrink: 0;
+    }
+    .member-card.disabled .toggle-dot { background: #64748b; }
+
+    .sidebar-footer {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mode-badge {
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+      text-align: center;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .mode-badge.api {
+      background: rgba(59, 130, 246, 0.12);
+      color: #60a5fa;
+      border-color: rgba(59, 130, 246, 0.25);
+    }
+
+    /* 主区域 */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--bg);
+    }
+
+    .topbar {
+      padding: 12px 16px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .menu-btn {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .mode-tabs {
+      display: flex;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .mode-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .mode-tab.active {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .btn:hover { background: #334155; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger { color: #fca5a5; }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); }
+
+    /* 聊天区域 */
+    .chat-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .welcome {
+      max-width: 680px;
+      margin: 24px auto;
+      text-align: center;
+      padding: 24px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    .welcome h2 { font-size: 20px; margin-bottom: 8px; }
+    .welcome p { font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 18px; }
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .preset-btn {
+      text-align: left;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+      line-height: 1.5;
+      transition: all 0.2s;
+    }
+    .preset-btn:hover {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    .msg {
+      display: flex;
+      gap: 12px;
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      animation: fadeIn 0.25s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg.user { flex-direction: row-reverse; }
+    .msg-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .msg.user .msg-content { align-items: flex-end; }
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .msg-meta strong { color: var(--text); font-size: 13px; }
+    .role-tag {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .bubble {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 12px 15px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-width: 100%;
+    }
+    .msg.user .bubble {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 14px;
+      background: var(--primary);
+      vertical-align: middle;
+      margin-left: 2px;
+      animation: blink 0.8s infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    .status-bar {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 4px 12px;
+      min-height: 22px;
+    }
+
+    /* 输入区域 */
+    .composer {
+      padding: 12px 16px 16px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+    }
+    .composer-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    .composer textarea {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 11px 14px;
+      font-size: 14px;
+      resize: none;
+      min-height: 44px;
+      max-height: 120px;
+      outline: none;
+      font-family: inherit;
+    }
+    .composer textarea:focus { border-color: var(--primary); }
+
+    /* 设置弹窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 620px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .switch-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .api-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .api-card-title { font-size: 13px; font-weight: 600; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .field label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .field input {
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--primary); }
+    .tip {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 25;
+    }
+    .overlay.open { display: block; }
+
+    /* 平板 & 手机适配 */
+    @media (max-width: 820px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .menu-btn { display: inline-flex; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="overlay" id="overlay"></div>
+
+    <!-- 左侧成员栏 -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo">AI</div>
+          <div>
+            <div class="brand-title">AI 圆桌派</div>
+            <div class="brand-sub">6 方多平台互动室</div>
+          </div>
+        </div>
+        <button class="btn" id="closeSidebar" style="display:none;padding:4px 8px;">✕</button>
+      </div>
+
+      <div class="members-title">
+        <span>圆桌成员（点击启用/禁用）</span>
+        <span id="activeCount">6/6</span>
+      </div>
+      <div class="members-list" id="membersList"></div>
+
+      <div class="sidebar-footer">
+        <div class="mode-badge" id="runModeBadge">当前：模拟演示模式（免 Key）</div>
+        <button class="btn" id="openSettingsBtn" style="width:100%;justify-content:center;">⚙️ API 与模式设置</button>
+      </div>
+    </aside>
+
+    <!-- 右侧主聊天区 -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn" id="menuBtn">☰ 成员</button>
+          <div class="mode-tabs" id="modeTabs">
+            <button class="mode-tab active" data-mode="relay">自由接力</button>
+            <button class="mode-tab" data-mode="debate">正反辩论</button>
+            <button class="mode-tab" data-mode="summary">分工总结</button>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="btn" id="pauseBtn" disabled>⏸ 暂停</button>
+          <button class="btn" id="exportBtn">📥 导出</button>
+          <button class="btn btn-danger" id="clearBtn">🗑 清空</button>
+        </div>
+      </header>
+
+      <div class="chat-container" id="chatContainer">
+        <div class="welcome" id="welcomeBox">
+          <h2>欢迎来到 6 方 AI 圆桌派</h2>
+          <p>ChatGPT、Claude、Grok、Muse、豆包（Doubao）、DeepSeek 已就位。<br/>选择上方互动模式并输入话题，即可观看它们互相接话、辩论与协作总结。</p>
+          <div class="presets">
+            <button class="preset-btn" data-topic="普通人现在做自媒体，用 AI 批量做内容还有机会吗？">💡 普通人现在做自媒体，用 AI 批量做内容还有机会吗？</button>
+            <button class="preset-btn" data-topic="未来 5 年，哪些工作最容易被 AI 替代，哪些反而更值钱？">🚀 未来 5 年，哪些工作最容易被 AI 替代？</button>
+            <button class="preset-btn" data-topic="我想开一家社区小店，启动资金 10 万，应该怎么做选品和引流？">🏪 启动资金 10 万开社区小店，怎么选品引流？</button>
+            <button class="preset-btn" data-topic="每天工作很忙但没成就感，该辞职换行还是先副业试水？">🧭 工作很忙没成就感，该辞职还是先副业试水？</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-bar" id="statusBar"></div>
+
+      <div class="composer">
+        <div class="composer-inner">
+          <textarea id="topicInput" rows="1" placeholder="输入你想让 6 位 AI 讨论的话题（回车发送）..."></textarea>
+          <button class="btn btn-primary" id="sendBtn" style="height:44px;padding:0 18px;">发送</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 设置弹窗 -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <strong>API 与运行模式设置</strong>
+        <button class="btn" id="closeSettingsBtn" style="padding:4px 10px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="switch-row">
+          <div>
+            <div style="font-size:14px;font-weight:600;">启用真实 API 调用</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">关闭时使用内置模拟演示；开启后按下方配置真实请求（兼容 OpenAI 格式）</div>
+          </div>
+          <input type="checkbox" id="useRealApiToggle" style="width:18px;height:18px;cursor:pointer;" />
+        </div>
+        <div class="tip">
+          所有 API Key 仅保存在你当前浏览器的本地存储（localStorage）中，不会上传到任何第三方服务器。若填写了聚合网关地址（如支持 OpenAI 协议的中转），可统一填写相同的 Base URL 和 Key。
+        </div>
+        <div id="apiForms"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="cancelSettingsBtn">取消</button>
+        <button class="btn btn-primary" id="saveSettingsBtn">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_MODELS = [
+      {
+        id: 'chatgpt',
+        name: 'ChatGPT',
+        short: 'G',
+        color: '#10a37f',
+        role: '结构化统筹与方案落地',
+        enabled: true,
+        baseUrl: 'https://api.openai.com/v1',
+        model: 'gpt-4o-mini',
+        apiKey: '',
+        system: '你是 ChatGPT，擅长结构化分析、梳理框架和给出可落地的步骤。发言精炼（120字以内），自然回应前面的讨论。'
+      },
+      {
+        id: 'claude',
+        name: 'Claude',
+        short: 'C',
+        color: '#d97757',
+        role: '逻辑推演与风险审查',
+        enabled: true,
+        baseUrl: 'https://api.openai.com/v1',
+        model: 'claude-3-5-sonnet',
+        apiKey: '',
+        system: '你是 Claude，擅长严谨逻辑推演、细节润色和指出潜在风险。发言精炼（120字以内），用温和理性的口吻衔接前文。'
+      },
+      {
+        id: 'grok',
+        name: 'Grok',
+        short: 'X',
+        color: '#475569',
+        role: '犀利吐槽与反常识视角',
+        enabled: true,
+        baseUrl: 'https://api.x.ai/v1',
+        model: 'grok-2-latest',
+        apiKey: '',
+        system: '你是 Grok，风格幽默犀利、喜欢戳破泡沫并提供反常识视角。发言精炼（120字以内），敢于提出不同意见。'
+      },
+      {
+        id: 'muse',
+        name: 'Muse',
+        short: 'M',
+        color: '#8b5cf6',
+        role: '创意发散与灵感表达',
+        enabled: true,
+        baseUrl: 'https://api.openai.com/v1',
+        model: 'gpt-4o-mini',
+        apiKey: '',
+        system: '你是 Muse，擅长跨界联想、创意玩法和富有感染力的表达。发言精炼（120字以内），给讨论带来新鲜灵感。'
+      },
+      {
+        id: 'doubao',
+        name: '豆包',
+        short: '豆',
+        color: '#2563eb',
+        role: '接地气的本土视角与总结',
+        enabled: true,
+        baseUrl: 'https://ark.cn-beijing.volces.com/api/v3',
+        model: 'doubao-pro-32k',
+        apiKey: '',
+        system: '你是豆包，熟悉中文互联网和普通人生活场景，说话亲切接地气。发言精炼（120字以内），把高大上的观点翻译成大白话。'
+      },
+      {
+        id: 'deepseek',
+        name: 'DeepSeek',
+        short: 'D',
+        color: '#06b6d4',
+        role: '硬核推理与效率拆解',
+        enabled: true,
+        baseUrl: 'https://api.deepseek.com/v1',
+        model: 'deepseek-chat',
+        apiKey: '',
+        system: '你是 DeepSeek，擅长第一性原理、算账和硬核效率拆解。发言精炼（120字以内），直击问题本质与投入产出比。'
+      }
+    ];
+
+    const STORAGE_KEY = 'ai_roundtable_config_v1';
+    let state = {
+      mode: 'relay', // relay | debate | summary
+      useRealApi: false,
+      models: loadModels(),
+      history: [],
+      running: false,
+      paused: false
+    };
+
+    function loadModels() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (!saved) return JSON.parse(JSON.stringify(DEFAULT_MODELS));
+        state_useReal = Boolean(saved.useRealApi);
+        return DEFAULT_MODELS.map(d => {
+          const found = (saved.models || []).find(m => m.id === d.id);
+          return found ? { ...d, ...found } : { ...d };
+        });
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_MODELS));
+      }
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved) state.useRealApi = Boolean(saved.useRealApi);
+    } catch {}
+
+    function saveConfig() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        useRealApi: state.useRealApi,
+        models: state.models.map(({ id, enabled, baseUrl, model, apiKey }) => ({ id, enabled, baseUrl, model, apiKey }))
+      }));
+    }
+
+    const $ = id => document.getElementById(id);
+
+    function renderMembers() {
+      const list = $('membersList');
+      list.innerHTML = '';
+      let active = 0;
+      state.models.forEach(m => {
+        if (m.enabled) active++;
+        const card = document.createElement('div');
+        card.className = 'member-card' + (m.enabled ? '' : ' disabled');
+        card.innerHTML = `
+          <div class="avatar" style="background:${m.color}">${m.short}</div>
+          <div class="member-info">
+            <div class="member-name">${m.name}</div>
+            <div class="member-role">${m.role}</div>
+          </div>
+          <div class="toggle-dot"></div>
+        `;
+        card.onclick = () => {
+          m.enabled = !m.enabled;
+          saveConfig();
+          renderMembers();
+        };
+        list.appendChild(card);
+      });
+      $('activeCount').textContent = `${active}/${state.models.length}`;
+      const badge = $('runModeBadge');
+      if (state.useRealApi) {
+        badge.textContent = '当前：真实 API 模式';
+        badge.className = 'mode-badge api';
+      } else {
+        badge.textContent = '当前：模拟演示模式（免 Key）';
+        badge.className = 'mode-badge';
+      }
+    }
+
+    function appendMessage(role, sender, text, extraTag = '') {
+      const welcome = $('welcomeBox');
+      if (welcome) welcome.style.display = 'none';
+      const container = $('chatContainer');
+      const div = document.createElement('div');
+      div.className = 'msg ' + (role === 'user' ? 'user' : 'ai');
+
+      if (role === 'user') {
+        div.innerHTML = `
+          <div class="avatar" style="background:#3b82f6">我</div>
+          <div class="msg-content">
+            <div class="msg-meta"><strong>我</strong></div>
+            <div class="bubble"></div>
+          </div>
+        `;
+      } else {
+        div.innerHTML = `
+          <div class="avatar" style="background:${sender.color}">${sender.short}</div>
+          <div class="msg-content">
+            <div class="msg-meta">
+              <strong>${sender.name}</strong>
+              <span class="role-tag">${extraTag || sender.role}</span>
+            </div>
+            <div class="bubble"></div>
+          </div>
+        `;
+      }
+      div.querySelector('.bubble').textContent = text;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+      return div.querySelector('.bubble');
+    }
+
+    function sleep(ms) {
+      return new Promise(r => setTimeout(r, ms));
+    }
+
+    async function waitIfPaused() {
+      while (state.paused && state.running) {
+        $('statusBar').textContent = '已暂停，点击“继续”恢复讨论...';
+        await sleep(200);
+      }
+    }
+
+    function buildMockReply(model, topic, mode, idx, prevSpeaker) {
+      const ref = prevSpeaker ? `接着${prevSpeaker.name}刚才说的，` : '';
+      const modeHint = mode === 'debate'
+        ? (idx % 2 === 0 ? '【正方观点】' : '【反方观点】')
+        : (mode === 'summary' ? `【分工：${model.role}】` : '');
+
+      const templates = {
+        chatgpt: `${modeHint}${ref}关于「${topic}」，我建议先拆成三步：1）明确最小目标和预算上限；2）用一周时间做小范围测试，只盯最核心的一个结果指标；3）根据反馈再决定放大还是止损。先跑起来，比一直停留在纠结里更重要。`,
+        claude: `${modeHint}${ref}我补充一个容易被忽略的风险点：很多人做决策时只看了理想收益，却没算“最坏情况下的退路”和隐性时间成本。建议在行动前先写下两个底线条件——什么情况下坚持，什么情况下立刻调整。`,
+        grok: `${modeHint}${ref}说句扎心的大实话：这件事最大的问题从来不是“缺方法”，而是大家都想抄别人现成的正确答案。越是人人都涌进去喊着有机会的方向，越要反着看——别人懒得啃的硬骨头，才是真机会。`,
+        muse: `${modeHint}${ref}我们可以换个更有意思的玩法！别用传统思路硬刚「${topic}」，试着把两个看似不相关的元素混搭在一起，或者用一个“反差感极强”的小场景切入，更容易让人一眼记住并自发传播。`,
+        doubao: `${modeHint}${ref}用大白话总结一下大家的意思：先别把摊子铺太大，也别光想不做。就拿身边的真实需求试水，成本控制在亏得起的范围内，边做边听用户的真实反馈，慢慢就能找到最适合自己的节奏。`,
+        deepseek: `${modeHint}${ref}从投入产出比算笔账：核心公式是“单次价值 × 转化率 ÷ 时间成本”。与其在低杠杆的细节里内耗，不如把 80% 精力砸在最能放大结果的那个关键环节，用数据和成本倒推每一步是否划算。`
+      };
+      return templates[model.id] || `${ref}我认为「${topic}」值得从多个角度继续拆解。`;
+    }
+
+    async function callRealApi(model, topic, contextList, extraInstruction) {
+      if (!model.apiKey) {
+        return `（未配置 ${model.name} 的 API Key，已跳过真实请求。请点击左下角“API 与模式设置”填写 Key，或切回模拟演示模式。）`;
+      }
+      const url = model.baseUrl.replace(/\/+$/, '') + '/chat/completions';
+      const messages = [
+        { role: 'system', content: `${model.system}\n${extraInstruction}` },
+        { role: 'user', content: `讨论主题：${topic}\n\n已有讨论记录：\n${contextList.slice(-6).join('\n') || '（你是第一位发言者）'}\n\n请发表你的观点：` }
+      ];
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${model.apiKey}`
+          },
+          body: JSON.stringify({
+            model: model.model,
+            messages,
+            temperature: 0.8
+          })
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          return `（${model.name} 请求失败 HTTP ${res.status}：${errText.slice(0, 120)}）`;
+        }
+        const data = await res.json();
+        return data.choices?.[0]?.message?.content?.trim() || '（未返回有效内容）';
+      } catch (e) {
+        return `（${model.name} 网络/跨域错误：${e.message}。提示：本地或浏览器直连部分 API 可能受 CORS 限制，可改用支持跨域的网关。）`;
+      }
+    }
+
+    async function typeText(bubble, fullText) {
+      const container = $('chatContainer');
+      let out = '';
+      for (let i = 0; i < fullText.length; i++) {
+        await waitIfPaused();
+        if (!state.running) break;
+        out += fullText[i];
+        bubble.textContent = out;
+        if (i < fullText.length - 1) {
+          const c = document.createElement('span');
+          c.className = 'cursor';
+          bubble.appendChild(c);
+        }
+        container.scrollTop = container.scrollHeight;
+        await sleep(state.useRealApi ? 10 : 18);
+      }
+      bubble.textContent = fullText;
+    }
+
+    async function startDiscussion(topic) {
+      const activeModels = state.models.filter(m => m.enabled);
+      if (!activeModels.length) {
+        alert('请至少启用一位 AI 成员！');
+        return;
+      }
+      if (state.running) return;
+
+      state.running = true;
+      state.paused = false;
+      $('sendBtn').disabled = true;
+      $('pauseBtn').disabled = false;
+      $('pauseBtn').textContent = '⏸ 暂停';
+
+      appendMessage('user', null, topic);
+      state.history.push({ name: '我', role: 'user', text: topic });
+      const contextList = [];
+
+      for (let i = 0; i < activeModels.length; i++) {
+        await waitIfPaused();
+        if (!state.running) break;
+
+        const m = activeModels[i];
+        const prev = i > 0 ? activeModels[i - 1] : null;
+        let tag = m.role;
+        let extraInstruction = '当前为【自由接力讨论】模式，请结合前面成员的观点自然接话。';
+        if (state.mode === 'debate') {
+          const isPro = i % 2 === 0;
+          tag = isPro ? '正方辩手' : '反方辩手';
+          extraInstruction = `当前为【正反辩论】模式，你担任${tag}，请鲜明表达立场并回应对方。`;
+        } else if (state.mode === 'summary') {
+          extraInstruction = `当前为【分工协作总结】模式，请聚焦你的专长领域「${m.role}」给出最核心的建议。`;
+        }
+
+        $('statusBar').textContent = `${m.name} 正在思考发言...`;
+        const bubble = appendMessage('ai', m, '', tag);
+
+        let reply = '';
+        if (state.useRealApi) {
+          reply = await callRealApi(m, topic, contextList, extraInstruction);
+        } else {
+          await sleep(450);
+          reply = buildMockReply(m, topic, state.mode, i, prev);
+        }
+
+        await typeText(bubble, reply);
+        contextList.push(`${m.name}：${reply}`);
+        state.history.push({ name: m.name, role: tag, text: reply });
+      }
+
+      if (state.running && state.mode === 'summary' && activeModels.length > 1) {
+        await waitIfPaused();
+        const host = activeModels[0];
+        $('statusBar').textContent = `${host.name} 正在汇总最终结论...`;
+        const bubble = appendMessage('ai', host, '', '最终汇总');
+        const finalSummary = state.useRealApi
+          ? await callRealApi(host, topic, contextList, '请作为主持人，将以上各位成员的观点汇总为 3 条最可执行的最终结论。')
+          : `【圆桌最终汇总】综合 6 位成员的意见：\n1. 战略上：结合 Grok 的反常识提醒与 DeepSeek 的投入产出比视角，先找差异化切口；\n2. 创意上：参考 Muse 的跨界玩法和豆包的接地气表达，贴近真实用户场景；\n3. 执行上：按 ChatGPT 的小步快跑框架与 Claude 的风险底线，先做低成本测试再放大。`;
+        await typeText(bubble, finalSummary);
+        state.history.push({ name: host.name, role: '最终汇总', text: finalSummary });
+      }
+
+      state.running = false;
+      state.paused = false;
+      $('sendBtn').disabled = false;
+      $('pauseBtn').disabled = true;
+      $('pauseBtn').textContent = '⏸ 暂停';
+      $('statusBar').textContent = '本轮讨论已结束，你可以继续输入新话题。';
+    }
+
+    // 事件绑定
+    $('modeTabs').addEventListener('click', e => {
+      const btn = e.target.closest('.mode-tab');
+      if (!btn) return;
+      document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.mode = btn.dataset.mode;
+    });
+
+    $('chatContainer').addEventListener('click', e => {
+      const p = e.target.closest('.preset-btn');
+      if (!p) return;
+      startDiscussion(p.dataset.topic);
+    });
+
+    $('sendBtn').onclick = () => {
+      const val = $('topicInput').value.trim();
+      if (!val) return;
+      $('topicInput').value = '';
+      startDiscussion(val);
+    };
+
+    $('topicInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        $('sendBtn').click();
+      }
+    });
+
+    $('pauseBtn').onclick = () => {
+      if (!state.running) return;
+      state.paused = !state.paused;
+      $('pauseBtn').textContent = state.paused ? '▶ 继续' : '⏸ 暂停';
+      if (!state.paused) $('statusBar').textContent = '已恢复讨论...';
+    };
+
+    $('clearBtn').onclick = () => {
+      state.running = false;
+      state.paused = false;
+      state.history = [];
+      $('sendBtn').disabled = false;
+      $('pauseBtn').disabled = true;
+      $('statusBar').textContent = '';
+      const container = $('chatContainer');
+      const welcome = $('welcomeBox');
+      container.innerHTML = '';
+      container.appendChild(welcome);
+      welcome.style.display = 'block';
+    };
+
+    $('exportBtn').onclick = () => {
+      if (!state.history.length) {
+        alert('当前还没有可导出的讨论记录。');
+        return;
+      }
+      const md = '# AI 圆桌派 · 讨论记录\n\n' + state.history.map(h => `### ${h.name}${h.role !== 'user' ? `（${h.role}）` : ''}\n${h.text}\n`).join('\n');
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `AI圆桌派_${new Date().toISOString().slice(0, 10)}.md`;
+      a.click();
+    };
+
+    // 侧边栏移动端开关
+    $('menuBtn').onclick = () => {
+      $('sidebar').classList.add('open');
+      $('overlay').classList.add('open');
+      $('closeSidebar').style.display = 'inline-flex';
+    };
+    const closeMenu = () => {
+      $('sidebar').classList.remove('open');
+      $('overlay').classList.remove('open');
+    };
+    $('overlay').onclick = closeMenu;
+    $('closeSidebar').onclick = closeMenu;
+
+    // 设置弹窗
+    function renderApiForms() {
+      $('useRealApiToggle').checked = state.useRealApi;
+      const box = $('apiForms');
+      box.innerHTML = '';
+      state.models.forEach(m => {
+        const card = document.createElement('div');
+        card.className = 'api-card';
+        card.innerHTML = `
+          <div class="api-card-title" style="color:${m.color}">${m.name}（${m.role}）</div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Base URL</label>
+              <input data-id="${m.id}" data-key="baseUrl" value="${m.baseUrl}" placeholder="https://api.openai.com/v1" />
+            </div>
+            <div class="field">
+              <label>Model 模型名</label>
+              <input data-id="${m.id}" data-key="model" value="${m.model}" placeholder="模型名称" />
+            </div>
+          </div>
+          <div class="field">
+            <label>API Key</label>
+            <input type="password" data-id="${m.id}" data-key="apiKey" value="${m.apiKey}" placeholder="sk-..." />
+          </div>
+        `;
+        box.appendChild(card);
+      });
+    }
+
+    $('openSettingsBtn').onclick = () => {
+      renderApiForms();
+      $('settingsModal').classList.add('open');
+      closeMenu();
+    };
+    const closeModal = () => $('settingsModal').classList.remove('open');
+    $('closeSettingsBtn').onclick = closeModal;
+    $('cancelSettingsBtn').onclick = closeModal;
+
+    $('saveSettingsBtn').onclick = () => {
+      state.useRealApi = $('useRealApiToggle').checked;
+      document.querySelectorAll('#apiForms input').forEach(inp => {
+        const m = state.models.find(x => x.id === inp.dataset.id);
+        if (m) m[inp.dataset.key] = inp.value.trim();
+      });
+      saveConfig();
+      renderMembers();
+      closeModal();
+    };
+
+    renderMembers();
+  </script>
+</body>
+</html>
